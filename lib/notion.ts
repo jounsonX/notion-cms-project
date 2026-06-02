@@ -3,7 +3,7 @@ import { getNotionApiKey, getNotionDatabaseId } from "@/lib/env"
 
 const NOTION_VERSION = "2022-06-28"
 
-async function notionFetch(path: string, body?: object) {
+async function notionFetch(path: string, body?: object, fetchOptions?: RequestInit) {
   const res = await fetch(`https://api.notion.com/v1${path}`, {
     method: body ? "POST" : "GET",
     headers: {
@@ -13,6 +13,7 @@ async function notionFetch(path: string, body?: object) {
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
     next: { revalidate: 60 },
+    ...fetchOptions,
   })
 
   if (!res.ok) {
@@ -42,6 +43,7 @@ function mapPageToPost(page: any): Post {
     tags: props?.Tags?.multi_select?.map((t: any) => t.name) ?? [],
     publishedAt: props?.Published?.date?.start ?? "",
     status,
+    notionUrl: `https://notion.so/${page.id.replace(/-/g, "")}`,
   }
 }
 
@@ -147,6 +149,17 @@ export async function getCategories(): Promise<string[]> {
   const posts = await getPosts()
   const categories = posts.map((p) => p.category).filter(Boolean)
   return [...new Set(categories)]
+}
+
+// 전체 글 목록 조회 (초안 포함, 캐시 없음 — 관리자 전용)
+export async function getAllPosts(): Promise<Post[]> {
+  const data = await notionFetch(
+    `/databases/${getNotionDatabaseId()}/query`,
+    { sorts: [{ property: "Published", direction: "descending" }] },
+    { cache: "no-store" }
+  )
+
+  return data.results.map(mapPageToPost)
 }
 
 // 카테고리별 글 목록 조회

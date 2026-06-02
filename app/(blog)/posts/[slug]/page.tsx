@@ -48,10 +48,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PostPage({ params }: Props) {
   const { slug } = await params
 
-  // slug가 페이지 ID 기반(32자 hex)인지 확인
   let post
   try {
-    // slug → pageId 변환 (하이픈 삽입: 8-4-4-4-12)
     const pageId = slug.replace(
       /^([0-9a-f]{8})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{12})$/,
       "$1-$2-$3-$4-$5"
@@ -65,7 +63,6 @@ export default async function PostPage({ params }: Props) {
 
   const blocks = await getPostBlocks(post.id)
 
-  // 이전/다음 글 계산
   const allPosts = await getPosts()
   const currentIdx = allPosts.findIndex((p) => p.id === post.id)
   const prevPost = currentIdx < allPosts.length - 1 ? allPosts[currentIdx + 1] : null
@@ -73,7 +70,6 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      {/* 글 헤더 */}
       <header className="mb-8">
         {post.category && (
           <Badge variant="secondary" className="mb-4">
@@ -99,14 +95,12 @@ export default async function PostPage({ params }: Props) {
         <hr className="mt-6 border-border" />
       </header>
 
-      {/* 본문 */}
       {blocks.length > 0 ? (
         <NotionBlocks blocks={blocks} />
       ) : (
         <p className="text-muted-foreground">본문이 없습니다.</p>
       )}
 
-      {/* 이전/다음 네비게이션 */}
       <nav className="mt-12 border-t border-border pt-8">
         <div className="flex items-stretch justify-between gap-4">
           {prevPost ? (

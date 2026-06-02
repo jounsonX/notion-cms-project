@@ -8,6 +8,7 @@ export interface Post {
   publishedAt: string
   status: "draft" | "published"
   slug: string
+  notionUrl?: string
 }
 
 export interface Block {

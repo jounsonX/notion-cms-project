@@ -8,3 +8,4 @@ const getEnv = (key: string): string => {
 
 export const getNotionApiKey = () => getEnv("NOTION_API_KEY")
 export const getNotionDatabaseId = () => getEnv("NOTION_DATABASE_ID")
+export const getAdminPassword = () => getEnv("ADMIN_PASSWORD")
