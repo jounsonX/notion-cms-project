@@ -415,72 +415,176 @@
       "completedAt": "2026-06-02T10:06:20.112Z"
     },
     {
-      "id": "23625a97-d515-4b8c-9419-f9f7998525a1",
-      "name": "TASK-013: 반응형 레이아웃 점검 및 이미지/SEO 최적화",
-      "description": "3개 뷰포트(375px/768px/1280px) 레이아웃 점검 및 보정. next.config.ts Notion 이미지 도메인 추가. generateMetadata OG 태그 보강. app/sitemap.ts 생성.",
-      "notes": "Notion 이미지 도메인: prod-files-secure.s3.us-west-2.amazonaws.com 등 포함.",
-      "status": "pending",
-      "dependencies": [
-        {
-          "taskId": "3c992313-e149-4f52-b2fb-391213eab917"
-        }
-      ],
-      "createdAt": "2026-06-02T05:05:46.602Z",
-      "updatedAt": "2026-06-02T05:05:46.602Z",
+      "id": "360b58ed-388f-44ef-9e1a-ceee3a71a342",
+      "name": "TASK-013: 반응형 레이아웃 점검 및 보정",
+      "description": "Playwright MCP를 사용하여 모바일(375px), 태블릿(768px), 데스크톱(1280px) 3개 뷰포트에서 모든 페이지(홈, 글 상세, 카테고리, 404)의 레이아웃을 점검하고 깨짐이 있으면 Tailwind 클래스를 보정한다. Header/Footer 포함 전체 확인. 개발 서버(npm run dev)가 실행 중이어야 한다.",
+      "notes": "shrimp-rules.md에 max-w-4xl 권장이나 현재 구현은 max-w-6xl 사용 중. 실제 렌더링이 문제없으면 그대로 유지(일관성 있게 구현됨). 개발 서버가 없으면 먼저 npm run dev 실행 필요.",
+      "status": "completed",
+      "dependencies": [],
+      "createdAt": "2026-06-02T10:21:41.252Z",
+      "updatedAt": "2026-06-02T10:30:28.377Z",
       "relatedFiles": [
         {
-          "path": "next.config.ts",
+          "path": "components/layout/navbar.tsx",
           "type": "TO_MODIFY",
-          "description": "이미지 도메인 허용"
+          "description": "반응형 네비게이션 점검"
+        },
+        {
+          "path": "components/layout/mobile-menu.tsx",
+          "type": "TO_MODIFY",
+          "description": "모바일 메뉴 점검"
+        },
+        {
+          "path": "components/layout/footer.tsx",
+          "type": "TO_MODIFY",
+          "description": "푸터 레이아웃 점검"
+        },
+        {
+          "path": "app/page.tsx",
+          "type": "TO_MODIFY",
+          "description": "홈 페이지 그리드 점검"
         },
         {
           "path": "app/posts/[slug]/page.tsx",
           "type": "TO_MODIFY",
-          "description": "OG 태그 보강"
+          "description": "글 상세 레이아웃 점검"
         },
         {
-          "path": "app/sitemap.ts",
-          "type": "CREATE",
-          "description": "sitemap.xml 자동 생성"
+          "path": "app/category/[category]/page.tsx",
+          "type": "TO_MODIFY",
+          "description": "카테고리 페이지 점검"
+        }
+      ],
+      "implementationGuide": "1. Playwright MCP로 개발 서버 http://localhost:3000 접속\n2. 뷰포트별 스크린샷 촬영 순서:\n   - 375px: 홈(/), 글 상세(/posts/[slug]), 카테고리(/category/[cat]), 404\n   - 768px: 동일 4개 페이지\n   - 1280px: 동일 4개 페이지\n3. 점검 항목:\n   - Navbar: 모바일에서 햄버거 메뉴 표시, 데스크톱에서 카테고리 링크 표시\n   - 홈/카테고리: 그리드 1열(모바일) → 2열(768px) → 3열(1280px)\n   - 글 상세: max-w-3xl 중앙 정렬, 이전/다음 네비게이션 레이아웃\n   - Footer: 모든 뷰포트에서 하단 고정\n4. 깨짐 발견 시 해당 파일의 Tailwind 클래스 수정\n5. 수정 후 재촬영으로 확인",
+      "verificationCriteria": "Playwright MCP 스크린샷으로 3개 뷰포트 모두 레이아웃 깨짐 없음 확인. 모바일에서 햄버거 메뉴, 태블릿에서 2열 그리드, 데스크톱에서 3열 그리드 정상 동작. npm run build 성공.",
+      "analysisResult": "Phase 5 최적화 및 배포: Next.js 15.5.3 App Router 기반 Notion CMS 블로그의 최종 최적화와 Vercel 배포를 완료한다. 기존 구현(next.config.ts 이미지 도메인, Geist 폰트, generateMetadata 기본 구현, ISR revalidate=60, generateStaticParams)은 이미 완료되어 있으므로 중복 구현 없이 누락된 부분만 보완한다. 핵심 신규 작업은 app/sitemap.ts 생성과 Vercel 배포다.",
+      "summary": "3개 뷰포트(375px/768px/1280px) 전 페이지(홈/글상세/카테고리/404) 레이아웃 점검 완료. 레이아웃 깨짐 없음. 모바일 햄버거 메뉴, 태블릿 2열 그리드, 데스크톱 카테고리 네비게이션 모두 정상 동작. 점검 중 발견된 2개 버그 수정: (1) NotionBlocks.tsx 인라인 style 태그를 globals.css로 이동 — React 서버 컴포넌트 script tag 경고 제거, (2) shiki가 Turbopack jest-worker와 충돌하는 문제를 next.config.ts serverExternalPackages에 shiki 추가 + createJavaScriptRegexEngine 사용으로 해결. npm run build 성공.",
+      "completedAt": "2026-06-02T10:30:28.368Z"
+    },
+    {
+      "id": "7df87133-a4fc-4aa3-87d0-3e9d297140b8",
+      "name": "TASK-014: 이미지 최적화 점검 및 폰트 확인",
+      "description": "NotionBlocks.tsx의 next/image 최적화 설정 점검, next.config.ts 이미지 도메인 완전성 확인, Geist 폰트 로딩 정상 동작 확인. 대부분 이미 구현되어 있으므로 실제 렌더링 검증과 누락 도메인 보완이 핵심이다.",
+      "notes": "S3 서명 URL(prod-files-secure.s3.us-west-2.amazonaws.com)은 시간 제한이 있어 next/image 캐시와 충돌 가능 — unoptimized=true 처리 유지가 올바름. secure.notion-static.com은 구버전 Notion 도메인이므로 next.config.ts에 추가 권장.",
+      "status": "completed",
+      "dependencies": [
+        {
+          "taskId": "360b58ed-388f-44ef-9e1a-ceee3a71a342"
+        }
+      ],
+      "createdAt": "2026-06-02T10:21:41.252Z",
+      "updatedAt": "2026-06-02T10:36:35.578Z",
+      "relatedFiles": [
+        {
+          "path": "next.config.ts",
+          "type": "TO_MODIFY",
+          "description": "이미지 remotePatterns 도메인 완전성 확인 및 보완"
         },
         {
           "path": "components/NotionBlocks.tsx",
           "type": "TO_MODIFY",
-          "description": "next/image 최적화"
+          "description": "next/image 최적화 설정 점검"
+        },
+        {
+          "path": "app/layout.tsx",
+          "type": "REFERENCE",
+          "description": "Geist 폰트 설정 확인"
         }
       ],
-      "implementationGuide": "1. Playwright browser_resize로 3개 뷰포트 스크린샷 및 레이아웃 확인\n2. 깨짐 발견 시 Tailwind 클래스 보정\n3. next.config.ts: images.remotePatterns에 Notion CDN 도메인 추가\n4. generateMetadata에 openGraph 필드 추가\n5. app/sitemap.ts: getPosts()→MetadataRoute.Sitemap 반환",
-      "verificationCriteria": "3개 뷰포트 레이아웃 깨짐 없음. /sitemap.xml 정상 출력. OG 태그 동적 생성. 이미지 lazy load 동작.",
-      "analysisResult": "Notion CMS 블로그 Phase 4~5. Phase 3 완료 후 추가 기능 및 최적화/배포."
+      "implementationGuide": "1. next.config.ts 이미지 도메인 점검:\n   - 현재 설정: prod-files-secure.s3.us-west-2.amazonaws.com, *.notion.so, www.notion.so\n   - Notion 이미지 업로드 방식에 따라 추가 도메인 필요 여부 확인\n   - secure.notion-static.com 도메인 추가 검토\n2. NotionBlocks.tsx 이미지 처리 점검:\n   - unoptimized 조건: S3 서명 URL(만료 문제)만 unoptimized=true, 나머지는 next/image 최적화 적용\n   - alt 속성 fallback('이미지') 유지 확인\n3. 폰트 점검:\n   - app/layout.tsx의 Geist/Geist_Mono next/font/google 설정 확인\n   - 브라우저에서 font-display: swap 동작 확인\n4. Playwright MCP로 이미지 렌더링 확인:\n   - 글 상세 페이지에서 이미지 블록 표시 여부\n   - 네트워크 탭에서 WebP 포맷 확인",
+      "verificationCriteria": "Notion 이미지가 글 상세 페이지에서 정상 렌더링. next/image 최적화 도메인 오류 없음. npm run build 성공. next.config.ts에 필요한 모든 Notion 이미지 도메인 포함.",
+      "analysisResult": "Phase 5 최적화 및 배포: Next.js 15.5.3 App Router 기반 Notion CMS 블로그의 최종 최적화와 Vercel 배포를 완료한다. 기존 구현(next.config.ts 이미지 도메인, Geist 폰트, generateMetadata 기본 구현, ISR revalidate=60, generateStaticParams)은 이미 완료되어 있으므로 중복 구현 없이 누락된 부분만 보완한다. 핵심 신규 작업은 app/sitemap.ts 생성과 Vercel 배포다.",
+      "summary": "next.config.ts 이미지 도메인 보완 완료: secure.notion-static.com(구버전 Notion CDN) 추가, 중복인 www.notion.so 제거(*.notion.so 와일드카드가 포함). NotionBlocks.tsx 이미지 처리 확인: S3 서명 URL만 unoptimized=true, 나머지 Notion 도메인은 next/image 최적화 적용 — 올바른 처리 유지. Geist/Geist_Mono next/font 폰트 Playwright로 실제 적용 확인(fontFamily: Geist, CSS 변수 정상 주입). npm run build 성공.",
+      "completedAt": "2026-06-02T10:36:35.538Z"
     },
     {
-      "id": "55cf4829-aa30-4d4d-ada5-c0aee41ba1eb",
-      "name": "TASK-014: Vercel 배포",
-      "description": "Vercel 프로젝트 연결. 환경 변수(NOTION_API_KEY, NOTION_DATABASE_ID) Vercel 대시보드 등록(Preview+Production). 프로덕션 빌드 및 ISR 동작(60초 내 반영) 확인.",
-      "notes": "환경 변수를 Preview/Production 모두 등록. .env.local은 로컬 전용.",
-      "status": "pending",
+      "id": "869d683d-1354-4179-94a9-c6ed0e06b96f",
+      "name": "TASK-015: SEO 메타데이터 보강 및 sitemap.ts 생성",
+      "description": "app/sitemap.ts를 신규 생성하여 sitemap.xml을 자동 생성한다. 카테고리 페이지 generateMetadata에 description/openGraph를 보강한다. .env.example에 NEXT_PUBLIC_BASE_URL을 추가한다. 글 상세 페이지 generateMetadata는 이미 구현되어 있으므로 description 품질만 개선한다.",
+      "notes": "NEXT_PUBLIC_ 접두사는 Notion API 키에만 금지 규칙이 적용됨. BASE_URL은 공개 URL이므로 NEXT_PUBLIC_ 사용 가능. sitemap.ts에서 getPosts()/getCategories()를 직접 호출하면 빌드 시 Notion API를 한 번 더 호출하므로 환경 변수가 설정되어 있어야 함.",
+      "status": "completed",
       "dependencies": [
         {
-          "taskId": "23625a97-d515-4b8c-9419-f9f7998525a1"
+          "taskId": "7df87133-a4fc-4aa3-87d0-3e9d297140b8"
         }
       ],
-      "createdAt": "2026-06-02T05:05:46.603Z",
-      "updatedAt": "2026-06-02T05:05:46.603Z",
+      "createdAt": "2026-06-02T10:21:41.252Z",
+      "updatedAt": "2026-06-02T10:38:30.732Z",
       "relatedFiles": [
         {
-          "path": "next.config.ts",
-          "type": "REFERENCE",
-          "description": "빌드 설정"
+          "path": "app/sitemap.ts",
+          "type": "CREATE",
+          "description": "sitemap.xml 자동 생성 라우트 핸들러"
+        },
+        {
+          "path": "app/category/[category]/page.tsx",
+          "type": "TO_MODIFY",
+          "description": "generateMetadata description/openGraph 보강",
+          "lineStart": 19,
+          "lineEnd": 23
+        },
+        {
+          "path": "app/layout.tsx",
+          "type": "TO_MODIFY",
+          "description": "기본 metadata openGraph 추가",
+          "lineStart": 18,
+          "lineEnd": 24
         },
         {
           "path": ".env.example",
-          "type": "REFERENCE",
-          "description": "등록할 환경 변수 목록"
+          "type": "TO_MODIFY",
+          "description": "NEXT_PUBLIC_BASE_URL 키 추가"
+        },
+        {
+          "path": "lib/notion.ts",
+          "type": "DEPENDENCY",
+          "description": "getPosts, getCategories 함수 사용"
         }
       ],
-      "implementationGuide": "1. Vercel 대시보드에서 GitHub 레포 연결\n2. Environment Variables에 두 변수 등록(Preview+Production)\n3. npm run build 로컬 통과 후 git push\n4. 프로덕션 URL 전체 기능 확인\n5. Notion 새 글 발행 후 60초 내 반영 ISR 확인",
-      "verificationCriteria": "프로덕션 URL 정상 동작. ISR 60초 내 반영. 환경 변수 Vercel 등록 완료.",
-      "analysisResult": "Notion CMS 블로그 Phase 4~5. Phase 3 완료 후 추가 기능 및 최적화/배포."
+      "implementationGuide": "1. .env.example에 NEXT_PUBLIC_BASE_URL 추가\n2. app/sitemap.ts 신규 생성:\n   pseudocode:\n   import type { MetadataRoute } from 'next'\n   import { getPosts, getCategories } from '@/lib/notion'\n   const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://example.com'\n   export const revalidate = 3600\n   export default async function sitemap(): Promise<MetadataRoute.Sitemap> {\n     const [posts, categories] = await Promise.all([getPosts(), getCategories()])\n     const home = { url: BASE_URL, lastModified: new Date(), changeFrequency: 'daily', priority: 1 }\n     const categoryUrls = categories.map(cat => ({\n       url: BASE_URL + '/category/' + encodeURIComponent(cat),\n       changeFrequency: 'weekly', priority: 0.8\n     }))\n     const postUrls = posts.map(post => ({\n       url: BASE_URL + '/posts/' + post.slug,\n       lastModified: post.publishedAt ? new Date(post.publishedAt) : new Date(),\n       changeFrequency: 'monthly', priority: 0.6\n     }))\n     return [home, ...categoryUrls, ...postUrls]\n   }\n3. app/category/[category]/page.tsx generateMetadata 보강:\n   - description: decoded + ' 카테고리의 글 목록' 추가\n   - openGraph: { title, description, type: 'website' } 추가\n4. app/layout.tsx 기본 metadata에 openGraph 기본값 추가 검토:\n   - openGraph.type: 'website', openGraph.siteName 추가",
+      "verificationCriteria": "http://localhost:3000/sitemap.xml 접속 시 홈/카테고리/글 URL 목록 정상 출력. 카테고리 페이지 소스에서 og:description 메타태그 확인. npm run build 성공. .env.example에 NEXT_PUBLIC_BASE_URL 항목 존재.",
+      "analysisResult": "Phase 5 최적화 및 배포: Next.js 15.5.3 App Router 기반 Notion CMS 블로그의 최종 최적화와 Vercel 배포를 완료한다. 기존 구현(next.config.ts 이미지 도메인, Geist 폰트, generateMetadata 기본 구현, ISR revalidate=60, generateStaticParams)은 이미 완료되어 있으므로 중복 구현 없이 누락된 부분만 보완한다. 핵심 신규 작업은 app/sitemap.ts 생성과 Vercel 배포다.",
+      "summary": "app/sitemap.ts 신규 생성 완료 — 홈/카테고리 2개/글 2개 총 5개 URL이 sitemap.xml에 정상 출력, revalidate=3600(1시간) 적용. 카테고리 페이지 generateMetadata에 description(\"Frontend 카테고리의 글 목록\")과 openGraph(title/description/type) 보강 확인. app/layout.tsx 기본 metadata에 openGraph.siteName/type/locale 추가. .env.example에 NEXT_PUBLIC_BASE_URL 추가. npm run build 성공 — sitemap.xml 정적 생성 확인.",
+      "completedAt": "2026-06-02T10:38:30.725Z"
+    },
+    {
+      "id": "0c2c07ec-0669-45f3-92b8-cc5f630d9b02",
+      "name": "TASK-016: Vercel 배포 및 프로덕션 확인",
+      "description": "GitHub 리포지토리와 Vercel을 연동하여 자동 배포 파이프라인을 구성한다. Vercel 대시보드에서 환경 변수(NOTION_API_KEY, NOTION_DATABASE_ID, NEXT_PUBLIC_BASE_URL)를 등록하고, 프로덕션 빌드 성공 및 ISR 동작(발행 → 60초 내 반영)을 확인한다.",
+      "notes": "vercel.json 설정 파일 불필요 — Next.js 프로젝트는 자동 감지됨. ISR 검증은 Notion에서 새 글 발행 후 60초 대기 후 프로덕션 URL 새로고침으로 확인. NEXT_PUBLIC_BASE_URL은 sitemap.ts에서 사용하므로 반드시 실제 도메인으로 설정 필요.",
+      "status": "pending",
+      "dependencies": [
+        {
+          "taskId": "869d683d-1354-4179-94a9-c6ed0e06b96f"
+        }
+      ],
+      "createdAt": "2026-06-02T10:21:41.252Z",
+      "updatedAt": "2026-06-02T10:21:41.252Z",
+      "relatedFiles": [
+        {
+          "path": ".env.example",
+          "type": "REFERENCE",
+          "description": "환경 변수 목록 참조"
+        },
+        {
+          "path": "next.config.ts",
+          "type": "REFERENCE",
+          "description": "Vercel 배포 설정 확인"
+        },
+        {
+          "path": "app/sitemap.ts",
+          "type": "REFERENCE",
+          "description": "sitemap.xml 배포 후 검증"
+        },
+        {
+          "path": "docs/ROADMAP.md",
+          "type": "TO_MODIFY",
+          "description": "Phase 5 완료 상태 업데이트"
+        }
+      ],
+      "implementationGuide": "1. 로컬 빌드 최종 확인: npm run build 성공 확인\n2. Vercel 배포 방법 선택:\n   옵션 A (GitHub 연동 권장):\n   - vercel.com에서 'New Project' → GitHub 리포지토리 선택\n   - Framework Preset: Next.js 자동 감지\n   옵션 B (Vercel CLI):\n   - npm i -g vercel && vercel --prod\n3. Vercel 대시보드 환경 변수 등록:\n   - NOTION_API_KEY (Preview + Production)\n   - NOTION_DATABASE_ID (Preview + Production)\n   - NEXT_PUBLIC_BASE_URL = 배포된 도메인 URL (예: https://my-blog.vercel.app)\n4. 배포 후 확인 사항:\n   - 프로덕션 URL에서 홈 페이지 글 목록 표시 확인\n   - /sitemap.xml 정상 출력 확인\n   - Notion에서 글 발행 → 60초 후 블로그 반영 확인 (ISR)\n   - 다크/라이트 모드 전환 확인\n5. .env.local의 NEXT_PUBLIC_BASE_URL을 실제 Vercel 도메인으로 업데이트 (로컬 개발용)",
+      "verificationCriteria": "프로덕션 URL에서 블로그 정상 접속. 홈 페이지에 Notion 발행 글 표시. /sitemap.xml 정상 출력. ISR 동작 확인(새 글 발행 → 60초 내 반영). Vercel 빌드 로그 오류 없음.",
+      "analysisResult": "Phase 5 최적화 및 배포: Next.js 15.5.3 App Router 기반 Notion CMS 블로그의 최종 최적화와 Vercel 배포를 완료한다. 기존 구현(next.config.ts 이미지 도메인, Geist 폰트, generateMetadata 기본 구현, ISR revalidate=60, generateStaticParams)은 이미 완료되어 있으므로 중복 구현 없이 누락된 부분만 보완한다. 핵심 신규 작업은 app/sitemap.ts 생성과 Vercel 배포다."
     }
   ]
 }
