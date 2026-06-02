@@ -1,48 +1,33 @@
-# 개인 개발 블로그 개발 로드맵
+# 개인 개발 블로그 개발 로드맵 (고도화)
 
-Notion을 CMS로 활용하여 글쓰기에만 집중하면 자동으로 배포되는 개인 기술 블로그를 만든다.
+Notion으로 글쓰기에만 집중하는 MVP를 넘어, **운영자가 글을 한눈에 관리하고 독자가 더 쾌적하게 읽을 수 있는** 블로그로 고도화한다.
 
 ## 개요
 
-개인 개발 블로그는 **개발 지식을 공유하려는 개발자 본인과 기술 블로그 독자**를 위한 **Notion 기반 무코드 콘텐츠 발행 경험**으로 다음 기능을 제공합니다:
+개인 개발 블로그는 **개발 지식을 공유하려는 개발자 본인과 기술 블로그 독자**를 위한 **Notion 기반 무코드 콘텐츠 발행 경험**입니다. MVP(Phase 1~5, TASK-001 ~ TASK-016)가 완료되어 다음 기능이 프로덕션에서 동작 중입니다.
 
-- **Notion CMS 연동**: Notion 데이터베이스에서 글을 쓰고 상태를 "발행됨"으로 바꾸면 ISR로 블로그에 자동 반영
-- **글 목록/상세 조회**: 발행된 글을 최신순 그리드로 보여주고, Notion 블록을 JSX로 렌더링한 상세 페이지 제공
-- **카테고리 필터링 & 검색**: 카테고리별 글 모음과 제목/태그 기반 클라이언트 사이드 실시간 검색 제공
-- **반응형 & SEO 최적화**: 모바일/태블릿/데스크톱 3단계 대응, `generateMetadata`/`sitemap.xml`로 검색 노출 최적화
+- **Notion CMS 연동**: Notion에서 글을 쓰고 상태를 "발행됨"으로 바꾸면 ISR로 자동 반영
+- **글 목록/상세 조회**: 발행 글 그리드 + Notion 블록 JSX 렌더링 상세 페이지
+- **카테고리 필터링 & 검색**: 카테고리별 모음 + 제목/태그 실시간 검색
+- **반응형 & SEO 최적화**: 3단계 반응형, `generateMetadata` / `sitemap.xml`
 
-### 기술 스택
+이번 고도화의 목표는 다음 두 가지입니다.
+
+- **운영 효율 향상 (관리자 기능)**: `/admin` 전용 레이아웃에서 전체 글(초안 포함)을 테이블로 관리하고 Notion으로 바로 이동
+- **읽기 경험 향상 (다크모드 완성)**: 헤더 토글 · 시스템 테마 자동 감지 · shiki 코드 블록 테마 연동 · 전 페이지 다크모드 점검
+
+### 기술 스택 (현재 프로젝트)
 
 | 영역 | 기술 |
 |------|------|
-| Framework | Next.js 16 (App Router, ISR, 서버 컴포넌트) |
+| Framework | Next.js 15.5.3 (App Router, ISR, 서버 컴포넌트) |
 | Language | TypeScript 5 (strict) |
 | CMS | Notion API (`@notionhq/client`) |
 | Styling | Tailwind CSS 4 |
-| UI | shadcn/ui + Lucide React |
+| UI | shadcn/ui (new-york style) + Lucide React |
 | 코드 하이라이팅 | shiki |
 | 테마 | next-themes (스캐폴드 적용됨) |
 | 배포 | Vercel |
-
-> 참고: PRD에는 Next.js 15로 명시되어 있으나 현재 스캐폴드는 `next@16.2.6` / `react@19`가 설치되어 있습니다. 본 로드맵은 설치된 버전을 기준으로 합니다. **AGENTS.md 지침에 따라 코드 작성 전 `node_modules/next/dist/docs/`의 관련 가이드를 먼저 확인합니다.**
-
----
-
-## 현재 상태 (starter-cleaner 실행 완료)
-
-기본 프로젝트 골격이 이미 세팅된 상태에서 시작합니다. 따라서 **Phase 1(프로젝트 골격)은 대부분 완료**된 것으로 간주합니다.
-
-- ✅ Next.js App Router 프로젝트 및 전체 라우트 placeholder 생성
-  - `app/page.tsx`, `app/posts/[slug]/page.tsx`, `app/category/[category]/page.tsx`, `app/not-found.tsx`
-- ✅ 공통 레이아웃 와이어링 완료 (`app/layout.tsx` → `Navbar` / `main` / `Footer` + `Providers`)
-- ✅ 레이아웃 컴포넌트 골격 (`components/layout/navbar.tsx`, `components/layout/footer.tsx`, `components/providers.tsx`)
-- ✅ shadcn/ui 컴포넌트 라이브러리 설치 (`components/ui/*`: badge, card, button, input, skeleton, sheet, navigation-menu 등)
-- ✅ 타입 정의 완료 (`types/notion.ts` — `Post`, `Block`, `BlockType`)
-- ✅ Notion API 호출 레이어 시그니처 정의 (`lib/notion.ts` — 5개 함수가 `미구현` 에러를 throw)
-- ✅ next-themes 기반 다크 모드 토글 기초 (`components/ui/theme-toggle.tsx`)
-- ⬜ Notion 패키지(`@notionhq/client`) 미설치
-- ⬜ `.env.local` 환경 변수 미설정
-- ⬜ 실제 데이터 연동 및 비즈니스 로직 전부 미구현
 
 ---
 
@@ -70,199 +55,117 @@ Notion을 CMS로 활용하여 글쓰기에만 집중하면 자동으로 배포�
 
 ---
 
-## 개발 단계
+## MVP 완료 현황
 
-### Phase 1: 프로젝트 골격 ✅ 완료
+> 상세 내역은 `docs/roadmaps/ROADMAP_v1.md` 참조. MVP는 Phase 1~5(TASK-001 ~ TASK-016)가 모두 완료되어 Vercel에 배포된 상태입니다.
 
-> **왜 이 순서인가?**
-> 모든 개발의 시작점이다. 라우트 구조, 레이아웃, 타입 시스템, 환경 설정이 확정되지 않으면 이후 단계에서 파일 위치나 타입 정의가 계속 바뀌어 낭비가 발생한다. 뼈대를 먼저 세워야 나머지 살을 붙일 수 있다.
+| Phase | 상태 | Task 범위 | 핵심 산출물 |
+|-------|------|-----------|-------------|
+| Phase 1: 프로젝트 골격 | ✅ 완료 | TASK-001 ~ TASK-002 | 라우트/레이아웃 골격, `types/notion.ts`, `lib/notion.ts` 시그니처 |
+| Phase 2: 공통 모듈 | ✅ 완료 | TASK-003 ~ TASK-006 | 환경 설정, Notion DB 구성, `lib/notion.ts` 구현, `NotionBlocks` 렌더러(shiki) |
+| Phase 3: 핵심 기능 | ✅ 완료 | TASK-007 ~ TASK-009 | `PostCard`, 홈 그리드 + ISR, 글 상세 + 이전/다음 |
+| Phase 4: 추가 기능 | ✅ 완료 | TASK-010 ~ TASK-012-1 | 카테고리 페이지, 헤더 네비, 검색, 통합 테스트 |
+| Phase 5: 최적화 및 배포 | ✅ 완료 | TASK-013 ~ TASK-016 | 반응형 점검, 이미지/폰트 최적화, SEO/sitemap, Vercel 배포 |
 
-- ✅ **TASK-001: Next.js App Router 프로젝트 초기화**
-  - 라우트 placeholder 생성 (`/`, `/posts/[slug]`, `/category/[category]`, `/not-found`)
-  - 공통 레이아웃 와이어링 (`app/layout.tsx` → Navbar / main / Footer + Providers)
-  - shadcn/ui 컴포넌트 라이브러리 설치
-  - next-themes 다크 모드 토글 기초
+**고도화 시작점 기준 코드베이스 현황 (참고)**
 
-- ✅ **TASK-002: 타입 시스템 정의**
-  - `types/notion.ts` — `Post`, `Block`, `BlockType` 타입 정의
-  - `lib/notion.ts` — 5개 함수 시그니처 정의 (구현은 Phase 2에서)
+- ✅ `components/ui/theme-toggle.tsx` — next-themes 기반 토글 컴포넌트가 헤더(`navbar.tsx`)에 이미 배치됨
+- ✅ `components/providers.tsx` — `ThemeProvider`(`attribute="class"`, `defaultTheme="system"`, `enableSystem`) 적용됨
+- ✅ `components/NotionBlocks.tsx` — shiki가 `github-light` / `github-dark` 듀얼 테마로 코드 블록 출력
+- ⬜ 전 페이지 다크모드 스타일 정합성 미점검, 코드 블록 테마 전환 동작 미검증
+- ⬜ `/admin` 관리자 레이아웃 및 글 목록 관리 페이지 미존재
 
----
-
-### Phase 2: 공통 모듈
-
-> **왜 이 순서인가?**
-> 공통 모듈은 이후 모든 기능 페이지에서 import해서 쓰는 레이어다. 데이터 레이어(`lib/notion.ts`)가 없으면 홈, 상세, 카테고리 페이지 어디도 실데이터를 받을 수 없고, 블록 렌더러가 없으면 글 상세 페이지를 만들 수 없다. 기능 구현 전에 이 모듈들이 완성되어 있어야 각 페이지 작업이 독립적으로 진행 가능하다.
-
-- **TASK-003: 환경 설정 및 의존성 설치** - 우선순위
-  - `@notionhq/client`, `shiki` 패키지 설치
-  - `.env.local`에 `NOTION_API_KEY`, `NOTION_DATABASE_ID` 추가 (서버 전용, `NEXT_PUBLIC_` 금지)
-  - 환경 변수 누락 시 명확한 에러 메시지를 출력하는 검증 유틸 작성
-  - `.env.example` 작성 및 `.gitignore`에 `.env.local` 포함 확인
-  - **완료 기준**: `npm run build` 통과, 환경 변수 미설정 시 명확한 안내 메시지 출력
-  - **산출물**: 업데이트된 `package.json`, `.env.example`, 환경 변수 검증 유틸
-
-- **TASK-004: Notion 데이터베이스 구성**
-  - `Blog Posts` 데이터베이스 생성 (필드: `Title`/title, `Category`/select, `Tags`/multi_select, `Published`/date, `Status`/select)
-  - Notion Integration 생성 후 데이터베이스에 연결(공유) 권한 부여
-  - "초안" / "발행됨" 상태값 및 샘플 글 3~5개 작성
-  - **완료 기준**: Integration 토큰으로 데이터베이스 쿼리 성공 확인
-  - **산출물**: 구성된 Notion 데이터베이스, 데이터베이스 ID
-
-- **TASK-005: `lib/notion.ts` 데이터 레이어 구현**
-  - Notion 클라이언트 초기화 및 5개 함수 실제 구현:
-    - `getPosts()` — `Status = 발행됨` 필터 + `Published` 내림차순 정렬
-    - `getPost(pageId)` — 단일 글 메타데이터
-    - `getPostBlocks(pageId)` — 페이지 블록 콘텐츠 (페이지네이션 처리)
-    - `getCategories()` — 카테고리 중복 제거 목록
-    - `getPostsByCategory(category)` — 카테고리별 필터링
-  - Notion API 응답 → `Post` / `Block` 타입 매핑 함수 작성 (slug는 페이지 ID 활용)
-  - **테스트 체크리스트** (Playwright MCP)
-    - 임시 디버그 라우트에서 `getPosts()` 호출 결과가 화면에 렌더링되는지 확인
-    - 발행되지 않은("초안") 글이 결과에 포함되지 않는지 검증
-    - 최신순 정렬이 올바른지 확인
-    - 환경 변수 누락 시 에러 핸들링 동작 확인
-  - **완료 기준**: 5개 함수가 실제 Notion 데이터를 타입 안전하게 반환, Playwright 검증 통과
-  - **산출물**: 구현된 `lib/notion.ts`, 매핑 유틸
-
-- **TASK-006: Notion 블록 렌더러 구현**
-  - `lib/notionBlockRenderer.ts` (또는 `components/NotionBlocks.tsx`) 작성
-  - 지원 블록: 단락, 제목(H1~H3), 불릿/번호 목록, 코드 블록, 인용, 구분선, 이미지
-  - `dangerouslySetInnerHTML` 미사용 — 컴포넌트 기반 렌더링으로 XSS 방지
-  - 이미지는 `next/image`로 렌더링 (`alt` 필수)
-  - shiki로 코드 블록 문법 하이라이팅 적용 (다크/라이트 테마 연동)
-  - **완료 기준**: 모든 지원 블록 타입이 시멘틱 HTML로 렌더링, 코드 블록 언어별 강조 표시
-  - **산출물**: `lib/notionBlockRenderer.ts`
+> **고도화 방향 메모**: 다크모드는 기초 와이어링이 끝나 있으므로 TASK-021은 "처음부터 구축"이 아닌 **노출/연동/검증 완성**에 초점을 둡니다.
 
 ---
 
-### Phase 3: 핵심 기능
+## 고도화 개발 단계
+
+> **구조 우선 접근법**: 관리자 영역도 (1) 레이아웃·라우트 골격 → (2) UI(더미 데이터) → (3) 실제 Notion 데이터 연동 순서로 진행하여, 초기에 전체 플로우를 체험하고 변경 영향도를 최소화합니다.
+
+### Phase 6: 관리자 기능
 
 > **왜 이 순서인가?**
-> 블로그의 존재 이유는 글을 보여주는 것이다. 글 목록과 글 상세는 독자가 반드시 거치는 경로로, 이 두 페이지가 없으면 나머지 기능(카테고리, 검색)도 의미가 없다. 공통 모듈이 완성된 시점이므로 페이지 레이어만 조립하면 되어 빠르게 동작하는 결과물을 확인할 수 있다.
+> 운영자가 매번 Notion을 직접 열지 않고도 전체 글(초안 포함)의 상태를 한 화면에서 파악할 수 있어야 운영 효율이 오른다. 관리자 영역은 독자용 영역과 라우트·레이아웃이 분리되므로 독립적으로 개발 가능하며, 기존 `lib/notion.ts` 데이터 레이어를 재사용해 빠르게 구축할 수 있다.
 
-- **TASK-007: `PostCard` 컴포넌트 구현**
-  - `components/PostCard.tsx` 생성 (shadcn `Card` / `Badge` 기반)
-  - 표시 항목: 카테고리 배지, 제목, 요약(첫 문단), 태그, 발행일
-  - 카드 전체를 `/posts/[slug]`로 연결, 반응형 그리드 셀에 맞는 레이아웃
-  - **완료 기준**: 실데이터 Post 객체로 카드가 디자인대로 렌더링
-  - **산출물**: `components/PostCard.tsx`
+- **TASK-017: 관리자 레이아웃 및 라우트 골격** - 우선순위
+  - `app/admin/layout.tsx` 생성 — 독자용 `Navbar`/`Footer`와 분리된 관리자 전용 레이아웃
+  - 좌측 사이드바 네비게이션 골격 구현 (대시보드 / 글 목록 등 메뉴 항목 placeholder)
+  - `app/admin/page.tsx`(대시보드) 및 `app/admin/posts/page.tsx`(글 목록) 빈 껍데기 생성
+  - 사이드바는 데스크톱 고정, 모바일은 `sheet` 기반 토글로 반응형 처리
+  - **완료 기준**: `/admin` 접속 시 사이드바 포함 레이아웃이 렌더링되고 각 메뉴로 라우팅 가능
+  - **산출물**: `app/admin/layout.tsx`, `app/admin/page.tsx`, `app/admin/posts/page.tsx`, 사이드바 컴포넌트
 
-- **TASK-008: 홈 페이지 — 글 목록 그리드 + ISR**
-  - `app/page.tsx`를 서버 컴포넌트로 전환, `getPosts()` 호출
-  - 반응형 그리드(모바일 1열 / 태블릿 2열 / 데스크톱 3열)로 `PostCard` 렌더링
-  - ISR 적용 (`export const revalidate = 60`)
-  - 글이 없을 때 빈 상태(empty state) UI 처리
+- **TASK-018: 관리자 글 목록 테이블 UI (더미 데이터)**
+  - `components/admin/PostsTable.tsx` 구현 — shadcn `Table` 기반 글 목록 테이블
+  - 컬럼: 제목 / 카테고리 / 태그 / 발행일 / 상태(초안·발행됨 배지)
+  - 초안/발행됨 필터링 UI (`Tabs` 또는 `Select`) + 각 행에 "Notion에서 열기" 링크 버튼 placeholder
+  - 하드코딩된 더미 데이터로 전체 레이아웃·반응형·빈 상태 UI 완성
+  - **완료 기준**: 더미 데이터로 테이블·필터·상태 배지가 디자인대로 렌더링, 모바일에서 가로 스크롤/카드형 대응
+  - **산출물**: `components/admin/PostsTable.tsx`, 상태 배지/필터 컴포넌트
+
+- **TASK-019: 관리자 데이터 레이어 — 전체 글(초안 포함) 조회**
+  - `lib/notion.ts`에 `getAllPosts()` 추가 — `Status` 필터 없이 초안·발행됨 전부 조회, 상태 필드 포함
+  - 각 글의 Notion 페이지 URL(`https://notion.so/{pageId}`) 생성 유틸 작성
+  - 관리자 페이지는 `revalidate = 0`(혹은 `dynamic = "force-dynamic"`)으로 항상 최신 상태 반영
+  - 더미 데이터를 실제 `getAllPosts()` 호출로 교체
   - **테스트 체크리스트** (Playwright MCP)
-    - 홈 접속 시 발행 글 카드가 노출되는지 확인
-    - 카드 클릭 시 `/posts/[slug]`로 이동하는지 확인
-    - 모바일/태블릿/데스크톱 뷰포트별 그리드 열 수 검증
+    - `/admin/posts` 접속 시 발행됨 + 초안 글이 모두 테이블에 노출되는지 확인
+    - 초안/발행됨 필터 전환 시 해당 상태 글만 표시되는지 검증
+    - "Notion에서 열기" 링크의 href가 올바른 페이지 URL인지 확인 (새 탭 열림)
+    - 상태 배지(초안/발행됨)가 데이터와 일치하는지 확인
     - 글이 없을 때 빈 상태 메시지 노출 확인
-  - **완료 기준**: 홈에서 실제 Notion 글 목록이 ISR로 표시, E2E 네비게이션 통과
-  - **산출물**: 구현된 `app/page.tsx`
+  - **완료 기준**: 실제 Notion 전체 글이 타입 안전하게 테이블에 표시, Playwright 검증 통과
+  - **산출물**: `lib/notion.ts`(`getAllPosts` 추가), Notion URL 유틸
 
-- **TASK-009: 글 상세 페이지 + 이전/다음 네비게이션**
-  - `app/posts/[slug]/page.tsx`에서 `getPost()` + `getPostBlocks()` 호출
-  - 상단에 카테고리 배지, 제목(h1), 태그, 발행일 표시
-  - 블록 렌더러로 본문 출력, 하단에 이전 글/다음 글 네비게이션
-  - `generateStaticParams` + ISR 적용, 존재하지 않는 slug는 `notFound()`
+- **TASK-020: 관리자 접근 보호 (환경 변수 기반 패스워드)**
+  - 별도 인증 시스템 없이 `ADMIN_PASSWORD` 환경 변수 기반 간단 보호 적용
+  - `middleware.ts`로 `/admin/*` 경로 보호 — 쿠키 미보유 시 `/admin/login`으로 리다이렉트
+  - `app/admin/login/page.tsx` + 패스워드 검증 Server Action → 성공 시 `httpOnly` 세션 쿠키 발급
+  - `.env.example`에 `ADMIN_PASSWORD` 추가, 비밀번호 평문 노출/`NEXT_PUBLIC_` 사용 금지
   - **테스트 체크리스트** (Playwright MCP)
-    - 글 카드 → 상세 페이지 이동 후 제목/본문 렌더링 확인
-    - 코드 블록 하이라이팅 적용 확인
-    - 이전/다음 글 네비게이션 클릭 시 올바른 글로 이동
-    - 존재하지 않는 slug 접근 시 404 페이지 노출
-  - **완료 기준**: 상세 페이지가 실데이터로 완전 렌더링, E2E 시나리오 통과
-  - **산출물**: 구현된 `app/posts/[slug]/page.tsx`
+    - 미인증 상태에서 `/admin/posts` 직접 접근 시 로그인 페이지로 리다이렉트되는지 확인
+    - 틀린 비밀번호 입력 시 에러 메시지 노출, 인증 실패 처리 확인
+    - 올바른 비밀번호 입력 시 관리자 페이지 진입 및 쿠키 발급 확인
+    - 쿠키 보유 상태에서 재접속 시 로그인 없이 통과하는지 확인
+  - **완료 기준**: 인증 없이는 관리자 영역 접근 불가, 인증 후 정상 접근, E2E 통과
+  - **산출물**: `middleware.ts`, `app/admin/login/page.tsx`, 인증 Server Action, 업데이트된 `.env.example`
 
----
-
-### Phase 4: 추가 기능
+### Phase 7: 사용자 경험 향상
 
 > **왜 이 순서인가?**
-> 카테고리 필터링과 검색은 콘텐츠 탐색을 돕는 부가 기능이다. 핵심 기능(글 목록/상세)이 동작해야 "필터링할 글"이 존재하고, 실데이터로 올바르게 필터링되는지 검증할 수 있다. 또한 헤더 네비게이션은 데이터 레이어(`getCategories()`)에 의존하므로 Phase 2 이후에만 구현 가능하다.
+> 다크모드는 next-themes 기초 와이어링(`ThemeProvider`·헤더 토글·shiki 듀얼 테마)이 이미 적용되어 있어, 남은 작업은 **연동 마무리와 전 페이지 검증**이다. 관리자 영역(Phase 6)이 추가되어 점검 대상 페이지가 늘어났으므로, 관리자 기능 완료 후 다크모드를 일괄 점검하는 것이 중복을 최소화한다.
 
-- **TASK-010: 카테고리 페이지 구현**
-  - `app/category/[category]/page.tsx`에서 `getPostsByCategory()` 호출
-  - 홈과 동일한 `PostCard` 그리드 재사용, 상단에 현재 카테고리명 표시
-  - `generateStaticParams`로 카테고리별 정적 생성 + ISR
-  - 글이 없는 카테고리 빈 상태 처리
+- **TASK-021: 다크모드 완성 및 전 페이지 점검**
+  - 헤더 `theme-toggle.tsx` 노출 상태 및 토글 동작 최종 확인 (이미 배치됨 → 점검)
+  - 시스템 테마 자동 감지 동작 확인 (`enableSystem`, `defaultTheme="system"`)
+  - 로컬 스토리지 테마 설정 저장/복원 확인 (next-themes 기본 동작 검증, 새로고침 시 깜빡임 방지)
+  - shiki 코드 블록 `.shiki-themes` 다크/라이트 CSS 변수 전환 연동 마무리 (`html.dark` 기준 색상 스위칭)
+  - 전 페이지 다크모드 스타일 점검: 홈 / 글 상세 / 카테고리 / 검색 / 404 / **관리자(레이아웃·테이블·로그인)**
+  - 하드코딩된 색상 → `bg-background`/`text-foreground` 등 시멘틱 토큰으로 교체, 대비(접근성) 확인
   - **테스트 체크리스트** (Playwright MCP)
-    - 카테고리 선택 시 해당 카테고리 글만 표시되는지 검증
-    - URL 파라미터(`/category/[slug]`)로 직접 접근 동작 확인
-    - 빈 카테고리 안내 메시지 노출 확인
-  - **완료 기준**: 카테고리별 필터링이 정확히 동작, E2E 통과
-  - **산출물**: 구현된 `app/category/[category]/page.tsx`
-
-- **TASK-011: 헤더 카테고리 네비게이션**
-  - `components/layout/navbar.tsx`에 `getCategories()` 기반 카테고리 메뉴 추가
-  - 데스크톱은 navigation-menu, 모바일은 sheet로 반응형 메뉴 제공
-  - 현재 활성 카테고리 하이라이트
-  - **완료 기준**: 헤더에서 모든 카테고리로 이동 가능, 모바일 메뉴 동작
-  - **산출물**: 업데이트된 `components/layout/navbar.tsx`
-
-- **TASK-012: 클라이언트 사이드 검색**
-  - 검색 입력 컴포넌트 작성 (`'use client'`), 제목/태그 기반 실시간 필터링
-  - 헤더 또는 홈 상단에 검색창 배치, shadcn `Input` 활용
-  - 검색 결과 없을 때 안내 메시지 표시
-  - **테스트 체크리스트** (Playwright MCP)
-    - 검색어 입력 시 결과가 실시간으로 필터링되는지 확인
-    - 제목 매칭 / 태그 매칭 각각 동작 확인
-    - 결과 없을 때 안내 메시지 노출 확인
-  - **완료 기준**: 실시간 검색이 제목/태그 기준으로 정확히 동작, E2E 통과
-  - **산출물**: 검색 컴포넌트
-
-- **TASK-012-1: 핵심 기능 통합 테스트**
-  - Playwright MCP로 전체 사용자 플로우 검증: 홈 → 카드 클릭 → 상세 → 이전/다음 → 카테고리 → 검색
-  - 발행/초안 필터, ISR 동작, 404 등 엣지 케이스 검증
-  - 에러 핸들링(환경 변수 누락, Notion API 실패) 확인
-  - **완료 기준**: 주요 사용자 플로우 및 엣지 케이스 E2E 시나리오 전부 통과
-  - **산출물**: E2E 테스트 시나리오 결과 기록
-
----
-
-### Phase 5: 최적화 및 배포
-
-> **왜 이 순서인가?**
-> 최적화는 기능이 완성된 후에 의미가 있다. 존재하지 않는 이미지를 최적화하거나, 없는 페이지의 SEO를 잡을 수 없다. 모든 기능이 동작하는 상태에서 Lighthouse 점수, 반응형 점검, SEO 메타태그를 일괄 정리하는 것이 효율적이며, 이 단계가 끝난 시점이 배포 준비 완료 시점이다.
-
-- **TASK-013: 전체 반응형 레이아웃 점검**
-  - 모바일(<768px)/태블릿(768~1024px)/데스크톱(>1024px) 3개 브레이크포인트 점검
-  - Header/Footer 포함 모든 페이지 레이아웃 정합성 확인
-  - **완료 기준**: 3개 뷰포트 모두 레이아웃 깨짐 없음
-  - **산출물**: 반응형 보정 커밋
-
-- **TASK-014: 이미지 최적화 및 폰트**
-  - Notion 이미지를 `next/image`로 최적화 (WebP, lazy load), `next.config.ts`에 Notion 이미지 도메인 허용 설정
-  - `next/font`로 폰트 로컬 최적화 (이미 Geist 적용됨 — 점검)
-  - **완료 기준**: 이미지 lazy load 동작, Lighthouse 성능 점수 90점 이상
-  - **산출물**: 업데이트된 `next.config.ts`, 이미지 컴포넌트
-
-- **TASK-015: SEO 메타데이터 및 sitemap**
-  - 글 상세 페이지에 `generateMetadata`로 동적 title/description/OG 태그 생성
-  - `app/sitemap.ts`로 `sitemap.xml` 자동 생성
-  - 시멘틱 태그(article, nav, main, h1~h3) 점검
-  - **완료 기준**: 각 글의 OG 태그 동적 생성, `sitemap.xml` 정상 출력
-  - **산출물**: `app/sitemap.ts`, `generateMetadata` 구현
-
-- **TASK-016: Vercel 배포**
-  - Vercel 프로젝트 연결, 환경 변수(`NOTION_API_KEY`, `NOTION_DATABASE_ID`) 등록
-  - 프로덕션 빌드 및 ISR 동작 확인 (발행 → 60초 내 반영)
-  - **완료 기준**: 프로덕션 URL에서 블로그 정상 동작, ISR revalidate 확인
-  - **산출물**: 배포된 프로덕션 사이트
+    - 토글 클릭 시 라이트 ↔ 다크 전환 및 `html.dark` 클래스 토글 확인
+    - `emulateMedia`로 시스템 다크 모드 시 자동 다크 적용 확인
+    - 다크 모드에서 글 상세 코드 블록이 `github-dark` 테마로 표시되는지 확인
+    - 테마 전환 후 새로고침 시 설정 유지(로컬 스토리지) 확인
+    - 관리자 테이블/배지/로그인 폼이 다크 모드에서 가독성 있게 표시되는지 확인
+    - 전 페이지 스크린샷 비교로 다크 모드 스타일 깨짐 없음 확인
+  - **완료 기준**: 모든 페이지(독자용 + 관리자)가 다크/라이트에서 정상 표시, 코드 블록 테마 연동 완료, E2E 통과
+  - **산출물**: 점검·보정된 페이지/컴포넌트, 다크모드 CSS 토큰 정리 커밋
 
 ---
 
 ## Post-MVP (추후 고려 기능)
 
-> MVP 완료 후 우선순위에 따라 별도 Task로 분해하여 진행합니다. 각 기능은 독립적이며 병렬 개발이 가능합니다.
+> 고도화(Phase 6~7) 완료 후 우선순위에 따라 별도 Task로 분해하여 진행합니다. 각 기능은 독립적이며 병렬 개발이 가능합니다.
 
 - **댓글**: giscus 또는 utterances 연동 (글 상세 페이지 하단)
-- **다크 모드**: next-themes 기반 토글 완성 — 스캐폴드(`components/ui/theme-toggle.tsx`)가 이미 존재하므로 헤더 노출 및 블록/하이라이팅 테마 연동만 마무리
 - **RSS 피드**: `app/feed.xml/route.ts` 엔드포인트로 RSS 제공
 - **OG 이미지 자동 생성**: `@vercel/og`로 글별 OG 이미지 동적 생성
 - **조회수 카운터**: Vercel KV 또는 Supabase 연동 (서버 액션 + Playwright MCP 검증)
 - **태그 클라우드**: 태그별 글 수 시각화 컴포넌트
 - **목차(TOC)**: 글 상세 페이지 우측 고정 목차, 스크롤 위치 하이라이트
+- **관리자 대시보드 통계**: 글 수/카테고리 분포/최근 발행 등 요약 위젯 (Phase 6 사이드바 대시보드 확장)
 
 ---
 
@@ -270,9 +173,11 @@ Notion을 CMS로 활용하여 글쓰기에만 집중하면 자동으로 배포�
 
 | Phase | 상태 | Task 범위 |
 |-------|------|-----------|
-| Phase 1: 프로젝트 골격 | ✅ 완료 (starter-cleaner) | TASK-001 ~ TASK-002 |
-| Phase 2: 공통 모듈 | ⬜ 진행 예정 (우선순위) | TASK-003 ~ TASK-006 |
-| Phase 3: 핵심 기능 | ⬜ 대기 | TASK-007 ~ TASK-009 |
-| Phase 4: 추가 기능 | ⬜ 대기 | TASK-010 ~ TASK-012-1 |
-| Phase 5: 최적화 및 배포 | ⬜ 대기 | TASK-013 ~ TASK-016 |
+| Phase 1: 프로젝트 골격 | ✅ 완료 | TASK-001 ~ TASK-002 |
+| Phase 2: 공통 모듈 | ✅ 완료 | TASK-003 ~ TASK-006 |
+| Phase 3: 핵심 기능 | ✅ 완료 | TASK-007 ~ TASK-009 |
+| Phase 4: 추가 기능 | ✅ 완료 | TASK-010 ~ TASK-012-1 |
+| Phase 5: 최적화 및 배포 | ✅ 완료 | TASK-013 ~ TASK-016 |
+| Phase 6: 관리자 기능 | ⬜ 진행 예정 (우선순위) | TASK-017 ~ TASK-020 |
+| Phase 7: 사용자 경험 향상 | ⬜ 대기 | TASK-021 |
 | Post-MVP | ⬜ 백로그 | 별도 분해 |
