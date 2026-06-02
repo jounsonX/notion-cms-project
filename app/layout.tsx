@@ -21,6 +21,11 @@ export const metadata: Metadata = {
     template: "%s | 개인 개발 블로그",
   },
   description: "Notion을 CMS로 활용한 개인 기술 블로그",
+  openGraph: {
+    siteName: "개인 개발 블로그",
+    type: "website",
+    locale: "ko_KR",
+  },
 }
 
 export default function RootLayout({

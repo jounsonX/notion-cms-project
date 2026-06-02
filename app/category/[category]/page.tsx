@@ -19,7 +19,16 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category } = await params
   const decoded = decodeURIComponent(category)
-  return { title: decoded }
+  const description = `${decoded} 카테고리의 글 목록`
+  return {
+    title: decoded,
+    description,
+    openGraph: {
+      title: decoded,
+      description,
+      type: "website",
+    },
+  }
 }
 
 export default async function CategoryPage({ params }: Props) {
