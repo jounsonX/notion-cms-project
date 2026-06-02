@@ -1,7 +1,21 @@
 import Image from "next/image"
-import { codeToHtml } from "shiki"
+import { createHighlighter, createJavaScriptRegexEngine } from "shiki"
 import type { Block } from "@/types/notion"
 import { cn } from "@/lib/utils"
+
+// JS 정규식 엔진으로 highlighter 생성 — Wasm/jest-worker 의존성 제거
+let highlighterPromise: ReturnType<typeof createHighlighter> | null = null
+
+function getHighlighter() {
+  if (!highlighterPromise) {
+    highlighterPromise = createHighlighter({
+      themes: ["github-light", "github-dark"],
+      langs: ["javascript", "typescript", "tsx", "jsx", "html", "css", "json", "bash", "shell", "python", "java", "go", "rust", "sql", "yaml", "markdown", "plaintext"],
+      engine: createJavaScriptRegexEngine(),
+    })
+  }
+  return highlighterPromise
+}
 
 // 코드 블록 — 서버 컴포넌트에서 shiki로 하이라이팅
 async function CodeBlock({ content, language }: { content: string; language?: string }) {
@@ -9,21 +23,17 @@ async function CodeBlock({ content, language }: { content: string; language?: st
 
   let html: string
   try {
-    html = await codeToHtml(content, {
-      lang,
-      themes: {
-        light: "github-light",
-        dark: "github-dark",
-      },
-      defaultColor: false,
-    })
-  } catch {
-    // 지원하지 않는 언어면 plaintext로 폴백
-    html = await codeToHtml(content, {
-      lang: "plaintext",
+    const highlighter = await getHighlighter()
+    const loadedLangs = highlighter.getLoadedLanguages()
+    const safeLang = loadedLangs.includes(lang as never) ? lang : "plaintext"
+    html = highlighter.codeToHtml(content, {
+      lang: safeLang,
       themes: { light: "github-light", dark: "github-dark" },
       defaultColor: false,
     })
+  } catch {
+    // 하이라이팅 실패 시 plain pre/code로 폴백
+    html = `<pre class="shiki shiki-themes"><code>${content.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>`
   }
 
   return (
@@ -33,26 +43,6 @@ async function CodeBlock({ content, language }: { content: string; language?: st
           {lang}
         </div>
       )}
-      {/* shiki dual-theme: CSS 변수로 라이트/다크 자동 전환 */}
-      <style>{`
-        .shiki.shiki-themes span {
-          color: var(--shiki-light);
-          background-color: var(--shiki-light-bg);
-        }
-        .dark .shiki.shiki-themes span {
-          color: var(--shiki-dark);
-          background-color: var(--shiki-dark-bg);
-        }
-        .shiki.shiki-themes {
-          background-color: var(--shiki-light-bg) !important;
-          padding: 1rem;
-          overflow-x: auto;
-          margin: 0;
-        }
-        .dark .shiki.shiki-themes {
-          background-color: var(--shiki-dark-bg) !important;
-        }
-      `}</style>
       <div dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   )

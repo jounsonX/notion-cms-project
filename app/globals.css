@@ -85,3 +85,22 @@
     @apply font-sans;
   }
 }
+
+/* shiki dual-theme: 라이트/다크 자동 전환 */
+.shiki.shiki-themes span {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+}
+.dark .shiki.shiki-themes span {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+}
+.shiki.shiki-themes {
+  background-color: var(--shiki-light-bg) !important;
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 0;
+}
+.dark .shiki.shiki-themes {
+  background-color: var(--shiki-dark-bg) !important;
+}
